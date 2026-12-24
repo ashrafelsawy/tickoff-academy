@@ -912,7 +912,7 @@ body.dark .team-player-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.3)}
       <div class="filter-bar">
         <div class="search-wrap"><i class="ti ti-search"></i><input type="text" placeholder="بحث بالاسم..." id="pl-search" oninput="loadPlayers()"></div>
         <select id="pl-group" onchange="loadPlayers()" style="width:130px"><option value="">كل المجموعات</option><option value="تحت 3">تحت 3 (2023)</option><option value="تحت 4">تحت 4 (2022)</option><option value="تحت 5">تحت 5 (2021)</option><option value="تحت 6">تحت 6 (2020)</option><option value="تحت 7">تحت 7 (2019)</option><option value="تحت 8">تحت 8 (2018)</option><option value="تحت 9">تحت 9 (2017)</option><option value="تحت 10">تحت 10 (2016)</option><option value="تحت 11">تحت 11 (2015)</option><option value="تحت 12">تحت 12 (2014)</option><option value="تحت 13">تحت 13 (2013)</option><option value="تحت 14">تحت 14 (2012)</option><option value="تحت 15">تحت 15 (2011)</option><option value="تحت 16">تحت 16 (2010)</option><option value="تحت 17">تحت 17 (2009)</option><option value="تحت 18">تحت 18 (2008)</option></select>
-        <select id="pl-status" onchange="loadPlayers()" style="width:120px"><option value="">كل الحالات</option><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select>
+        <select id="pl-status" onchange="loadPlayers(1)" style="width:120px"><option value="نشط">نشط</option><option value="موقوف">موقوف</option><option value="مؤرشف">مؤرشف</option><option value="">الكل</option></select>
         <select id="pl-branch" onchange="loadBranchCards();loadPlayers()" style="width:130px"><option value="">كل الفروع</option><option value="__none__">بدون فرع</option></select>
       </div>
       <div class="table-wrap">
@@ -933,9 +933,9 @@ body.dark .team-player-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.3)}
       <!-- COACHES LIST TAB -->
       <div id="coaches-list-tab">
         <div class="table-wrap">
-          <div class="card-head"><span class="card-title"><i class="ti ti-whistle"></i> المدربون</span><button class="btn btn-primary btn-sm" onclick="openModal('coachModal')"><i class="ti ti-plus"></i> مدرب جديد</button></div>
-          <table><thead><tr><th>الاسم</th><th>الهاتف</th><th>تاريخ الإضافة</th><th></th></tr></thead>
-          <tbody id="coaches-table"><tr><td colspan="4"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table>
+          <div class="card-head"><span class="card-title"><i class="ti ti-whistle"></i> المدربون</span><div style="display:flex;gap:8px;align-items:center"><select id="coach-filter-sel" onchange="setCoachFilter(this.value)" style="width:140px"><option value="active">نشط</option><option value="suspended">موقوف</option><option value="expired">منتهي العقد</option><option value="archived">أرشيف</option><option value="all">الكل</option></select><button class="btn btn-primary btn-sm" onclick="openModal('coachModal')"><i class="ti ti-plus"></i> مدرب جديد</button></div></div>
+          <table><thead><tr><th>الاسم</th><th>الهاتف</th><th>نهاية العقد</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="coaches-table"><tr><td colspan="5"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table>
         </div>
       </div>
 
@@ -1467,6 +1467,20 @@ body.dark .team-player-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.3)}
           </div>
         </div>
         <div class="card">
+          <div class="card-head"><span class="card-title"><i class="ti ti-calendar"></i> عرض التاريخ (على هذا الجهاز)</span></div>
+          <div class="card-body">
+            <div class="field"><label>طريقة عرض التاريخ</label>
+              <select id="set-date-mode" onchange="setDateMode(this.value)">
+                <option value="auto">تلقائي — يصلحها لو الجهاز بيعرض الشهر قبل اليوم</option>
+                <option value="dmy">دايماً يوم / شهر / سنة</option>
+                <option value="native">حسب إعدادات المتصفح</option>
+              </select>
+            </div>
+            <div id="set-date-info" style="font-size:12px;color:var(--text3);margin-top:8px"></div>
+            <div style="font-size:12px;color:var(--text3);margin-top:6px">الإعداد ده بيتحفظ على الجهاز اللي بتستخدمه بس.</div>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-head"><span class="card-title"><i class="ti ti-building"></i> بيانات الأكاديمية</span></div>
           <div class="card-body"><div class="form-grid">
             <div class="field full"><label>اسم الأكاديمية</label><input type="text" id="set-name" value="TICK OFF Football Academy"></div>
@@ -1677,6 +1691,7 @@ body.dark .team-player-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.3)}
       <div class="field full"><label>الاسم *</label><input id="c-name" type="text" placeholder="أ. محمود"></div>
       <div class="field"><label>الهاتف</label><input id="c-phone" type="text" placeholder="010xxxxxxxx"></div>
       <div class="field"><label>سعر السيشن (ج)</label><input id="c-rate" type="number" placeholder="150" min="0"></div>
+      <div class="field"><label>نهاية العقد</label><input id="c-contract" type="date"></div>
     </div></div>
     <div class="modal-foot"><button class="btn" onclick="closeModal('coachModal')">إلغاء</button><button class="btn btn-primary" onclick="saveCoach()"><i class="ti ti-check"></i> حفظ</button></div>
   </div>
@@ -1825,7 +1840,7 @@ function fmtDateWithDay(d){
   return`${days[x.getDay()]} ${day}-${month}-${year}`;
 }
 function initials(name){if(!name)return'؟';const p=name.trim().split(' ');return p.length>=2?p[0][0]+p[1][0]:p[0].slice(0,2);}
-function statusBadge(s){const m={'نشط':'b-green','موقوف':'b-red','مدفوع':'b-green','متأخر':'b-red','حاضر':'b-green','غائب':'b-red','تدريب':'b-blue','مباراة':'b-coral','فعالية':'b-purple'};return`<span class="badge ${m[s]||'b-gray'}">${s||'—'}</span>`;}
+function statusBadge(s){const m={'نشط':'b-green','موقوف':'b-red','مؤرشف':'b-gray','مدفوع':'b-green','متأخر':'b-red','حاضر':'b-green','غائب':'b-red','تدريب':'b-blue','مباراة':'b-coral','فعالية':'b-purple'};return`<span class="badge ${m[s]||'b-gray'}">${s||'—'}</span>`;}
 function pgHtml(total,page,pp,cb){
   const pages=Math.ceil(total/pp)||1,s=(page-1)*pp+1,e=Math.min(page*pp,total);
   let b=`<button class="pg-btn" onclick="${cb}(${Math.max(1,page-1)})"><i class="ti ti-chevron-right"></i></button>`;
@@ -1892,7 +1907,7 @@ async function _doFieldSearch(){
   if(q.length<2 && !branchId){box.innerHTML='<div style="text-align:center;color:var(--text3);padding:2rem;font-size:14px">اكتب حرفين على الأقل أو اختر فرعاً...</div>';return;}
 
   let query=sb.from('players')
-    .select('id,first_name,last_name,group_age,parent_name,parent_phone,photo_url,status,branch_id');
+    .select('id,first_name,last_name,group_age,parent_name,parent_phone,photo_url,status,branch_id').eq('status','نشط');
   if(q.length>=2){
     // Prioritize first name starting with the query; also allow last name prefix and phone
     query=query.or(`first_name.ilike.${q}%,last_name.ilike.${q}%,parent_phone.ilike.%${q}%`);
@@ -2324,7 +2339,7 @@ async function loadDashboard(){
   const fc=document.getElementById('finance-locked-card');
   if(fc){fc.style.display=(currentRole==='captain_admin'||currentRole==='system_admin')?'block':'none';}
   const[{count:pc},{data:subs},{data:exps},{data:leaguePays}]=await Promise.all([
-    sb.from('players').select('*',{count:'exact',head:true}),
+    sb.from('players').select('*',{count:'exact',head:true}).eq('status','نشط'),
     sb.from('subscriptions').select('amount,paid_at'),
     sb.from('expenses').select('amount,paid_at'),
     sb.from('league_payments').select('amount,paid_at').eq('status','مدفوع'),
@@ -2347,7 +2362,7 @@ async function loadDashboard(){
   el.style.color=net>=0?'var(--accent-dk)':'var(--red-dk)';
   document.getElementById('kpi-net-sub').textContent=net>=0?'فائض ✓':'يحتاج مراجعة';
   document.getElementById('kpi-net-sub').className='kpi-delta '+(net>=0?'delta-up':'delta-down');
-  const{data:players}=await sb.from('players').select('*').order('created_at',{ascending:false}).limit(6);
+  const{data:players}=await sb.from('players').select('*').eq('status','نشط').order('created_at',{ascending:false}).limit(6);
   const dash=document.getElementById('dash-players');
   if(!players||!players.length){dash.innerHTML='<tr><td colspan="4" class="empty-row">لا يوجد لاعبون بعد — ابدأ بإضافة أول لاعب</td></tr>';return;}
   dash.innerHTML=players.map(p=>`<tr onclick="navigate('players')">
@@ -2359,7 +2374,7 @@ async function loadDashboard(){
     const ms=new Date(now2.getFullYear(),now2.getMonth(),1).toISOString().split('T')[0];
     const me=new Date(now2.getFullYear(),now2.getMonth()+1,0).toISOString().split('T')[0];
     const[{data:allP},{data:mAtt},{data:mEvals}]=await Promise.all([
-      sb.from('players').select('id,first_name,last_name,photo_url,group_age'),
+      sb.from('players').select('id,first_name,last_name,photo_url,group_age').eq('status','نشط'),
       sb.from('attendance').select('player_id,status').gte('session_date',ms).lte('session_date',me),
       sb.from('player_evaluations').select('player_id,speed,passing,stamina,shooting'),
     ]);
@@ -2381,7 +2396,7 @@ async function loadDashboard(){
       </div>`;
     }
   }catch(e){}
-  const{data:ap}=await sb.from('players').select('group_age');
+  const{data:ap}=await sb.from('players').select('group_age').eq('status','نشط');
   const groups={};(ap||[]).forEach(p=>{if(p.group_age)groups[p.group_age]=(groups[p.group_age]||0)+1;});
   const tot=Object.values(groups).reduce((a,b)=>a+b,0)||1;
   document.getElementById('dash-groups').innerHTML=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`
@@ -2518,6 +2533,30 @@ function filterByBranchCard(branchId){
   loadPlayers(1);
 }
 
+// ---- PLAYER STATUS (نشط / موقوف / مؤرشف) ----
+function playerStatusBtns(p){
+  const st=p.status||'نشط';
+  let b='';
+  if(st==='نشط')b+=`<button class="icon-btn" onclick="setPlayerStatus('${p.id}','موقوف')" title="إيقاف"><i class="ti ti-player-pause"></i></button>`;
+  else b+=`<button class="icon-btn" onclick="setPlayerStatus('${p.id}','نشط')" title="تفعيل"><i class="ti ti-player-play"></i></button>`;
+  if(st!=='مؤرشف')b+=`<button class="icon-btn" onclick="setPlayerStatus('${p.id}','مؤرشف')" title="أرشفة"><i class="ti ti-archive"></i></button>`;
+  return b;
+}
+async function setPlayerStatus(id,status){
+  let reason=null;
+  if(status!=='نشط'){
+    const lbl=status==='موقوف'?'إيقاف':'أرشفة';
+    const r=prompt('تأكيد '+lbl+' اللاعب\nاكتب السبب (اختياري) ثم اضغط OK:');
+    if(r===null)return;
+    reason=r.trim()||null;
+  }
+  let uid=null;
+  try{const{data:{session}}=await sb.auth.getSession();uid=session?.user?.id||null;}catch(e){}
+  const{error}=await sb.from('players').update({status,status_reason:reason,status_changed_at:new Date().toISOString(),status_changed_by:uid}).eq('id',id);
+  if(error){toast('خطأ: '+error.message,'error');return;}
+  toast(status==='نشط'?'تم تفعيل اللاعب ✓':'تم تغيير حالة اللاعب ✓');
+  loadPlayers();loadBranchCards();
+}
 async function loadPlayers(p){if(p)plPage=p;
   const q=document.getElementById('pl-search').value.trim();
   const g=document.getElementById('pl-group').value;
@@ -2547,7 +2586,7 @@ async function loadPlayers(p){if(p)plPage=p;
     <td><div style="display:flex;gap:4px;justify-content:flex-end">
       <button class="icon-btn" onclick="openPlayerProfile('${p.id}')" title="بروفايل"><i class="ti ti-eye"></i></button>
       <button class="icon-btn" onclick="openEditPlayer(_get('${_set(p.id,p)}'))" title="تعديل"><i class="ti ti-edit"></i></button>
-      <button class="icon-btn danger" onclick="deleteRecord('players','${p.id}',loadPlayers)" title="حذف"><i class="ti ti-trash"></i></button>
+      ${playerStatusBtns(p)}<button class="icon-btn danger" onclick="deleteRecord('players','${p.id}',loadPlayers)" title="حذف"><i class="ti ti-trash"></i></button>
     </div></td>
   </tr>`).join('');}
   const pg=pgHtml(count||0,plPage,pp,'loadPlayers');
@@ -2587,27 +2626,76 @@ async function savePlayer(){
   loadPlayers();loadDashboard();
 }
 
+// ---- COACH STATUS (نشط / موقوف / منتهي العقد / أرشيف) ----
+let coachFilter='active';
+const COACH_STATE_LABEL={active:'نشط',suspended:'موقوف',expired:'منتهي العقد',archived:'أرشيف'};
+const COACH_STATE_BADGE={active:'b-green',suspended:'b-amber',expired:'b-red',archived:'b-gray'};
+function _todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function _coachEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function coachState(c){
+  if(c.status==='archived')return'archived';
+  if(c.status==='suspended')return'suspended';
+  if(c.contract_end&&c.contract_end<_todayStr())return'expired';
+  return'active';
+}
+function isCoachActive(c){return coachState(c)==='active';}
+// options for coach dropdowns: active coaches selectable, inactive ones shown disabled
+// (so an existing assignment to an inactive coach is kept when editing old records)
+function _coachOpts(data){
+  const act=(data||[]).filter(isCoachActive),inact=(data||[]).filter(c=>!isCoachActive(c));
+  let h=act.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  if(inact.length)h+='<optgroup label="غير نشط (لا يمكن اختياره)">'+inact.map(c=>`<option value="${c.id}" disabled>${c.name} — ${COACH_STATE_LABEL[coachState(c)]}</option>`).join('')+'</optgroup>';
+  return h;
+}
+function setCoachFilter(v){coachFilter=v;loadCoaches();}
+async function setCoachStatus(id,status){
+  let reason=null;
+  if(status!=='active'){
+    const lbl=status==='suspended'?'إيقاف':'أرشفة';
+    const r=prompt('تأكيد '+lbl+' المدرب\nاكتب السبب (اختياري) ثم اضغط OK:');
+    if(r===null)return;
+    reason=r.trim()||null;
+  }
+  let uid=null;
+  try{const{data:{session}}=await sb.auth.getSession();uid=session?.user?.id||null;}catch(e){}
+  const{error}=await sb.from('coaches').update({status,status_reason:reason,status_changed_at:new Date().toISOString(),status_changed_by:uid}).eq('id',id);
+  if(error){toast('خطأ: '+error.message,'error');return;}
+  toast(status==='active'?'تم تفعيل المدرب ✓':'تم تغيير حالة المدرب ✓');
+  loadCoaches();
+}
 async function loadCoaches(){
   const{data}=await sb.from('coaches').select('*').order('created_at',{ascending:false});
   const tb=document.getElementById('coaches-table');
-  if(!data||!data.length){tb.innerHTML='<tr><td colspan="4" class="empty-row">لا يوجد مدربون — ابدأ بإضافة أول مدرب</td></tr>';return;}
-  tb.innerHTML=data.map(c=>`<tr><td style="font-weight:600">${c.name}</td><td>${c.phone||'—'}</td><td>${fmtDate(c.created_at)}</td><td><div style="display:flex;gap:4px;justify-content:flex-end"><button class="icon-btn" onclick="openEditCoach(_get('${_set(c.id,c)}'))"  title="تعديل"><i class="ti ti-edit"></i></button><button class="icon-btn danger" onclick="deleteRecord('coaches','${c.id}',loadCoaches)" title="حذف"><i class="ti ti-trash"></i></button></div></td></tr>`).join('');
+  const list=coachFilter==='all'?(data||[]):(data||[]).filter(c=>coachState(c)===coachFilter);
+  if(!list.length){tb.innerHTML='<tr><td colspan="5" class="empty-row">'+((data&&data.length)?'لا يوجد مدربون في هذه الحالة':'لا يوجد مدربون — ابدأ بإضافة أول مدرب')+'</td></tr>';return;}
+  tb.innerHTML=list.map(c=>{
+    const st=coachState(c);
+    const tip=c.status_reason?` title="${_coachEsc(c.status_reason)}"`:'';
+    const badge=`<span class="badge ${COACH_STATE_BADGE[st]}"${tip}>${COACH_STATE_LABEL[st]}</span>`;
+    let btns=`<button class="icon-btn" onclick="openEditCoach(_get('${_set(c.id,c)}'))" title="تعديل"><i class="ti ti-edit"></i></button>`;
+    if(st==='expired')btns+=`<button class="icon-btn" onclick="openEditCoach(_get('${_set(c.id,c)}'))" title="تجديد العقد (عدّل تاريخ نهاية العقد)"><i class="ti ti-calendar-plus"></i></button>`;
+    if(st==='suspended'||st==='archived')btns+=`<button class="icon-btn" onclick="setCoachStatus('${c.id}','active')" title="تفعيل"><i class="ti ti-player-play"></i></button>`;
+    if(st==='active'||st==='expired')btns+=`<button class="icon-btn" onclick="setCoachStatus('${c.id}','suspended')" title="إيقاف"><i class="ti ti-player-pause"></i></button>`;
+    if(st!=='archived')btns+=`<button class="icon-btn" onclick="setCoachStatus('${c.id}','archived')" title="أرشفة"><i class="ti ti-archive"></i></button>`;
+    btns+=`<button class="icon-btn danger" onclick="deleteRecord('coaches','${c.id}',loadCoaches)" title="حذف"><i class="ti ti-trash"></i></button>`;
+    return`<tr><td style="font-weight:600">${c.name}</td><td>${c.phone||'—'}</td><td>${c.contract_end?fmtDate(c.contract_end):'—'}</td><td>${badge}</td><td><div style="display:flex;gap:4px;justify-content:flex-end">${btns}</div></td></tr>`;
+  }).join('');
 }
 async function saveCoach(){
   const name=document.getElementById('c-name').value.trim();if(!name){toast('يرجى إدخال الاسم','error');return;}
-  const{error}=await sb.from('coaches').insert({name,phone:document.getElementById('c-phone').value||null,session_rate:Number(document.getElementById('c-rate').value)||0});
+  const{error}=await sb.from('coaches').insert({name,phone:document.getElementById('c-phone').value||null,session_rate:Number(document.getElementById('c-rate').value)||0,contract_end:document.getElementById('c-contract').value||null});
   if(error){toast('خطأ: '+error.message,'error');return;}
   toast('تم حفظ المدرب بنجاح ✓');closeModal('coachModal');
-  document.getElementById('c-name').value='';document.getElementById('c-phone').value='';document.getElementById('c-rate').value='';loadCoaches();
+  document.getElementById('c-name').value='';document.getElementById('c-phone').value='';document.getElementById('c-rate').value='';document.getElementById('c-contract').value='';loadCoaches();
 }
 async function loadCoachSelect(id='p-coach'){
-  const{data}=await sb.from('coaches').select('id,name').order('name');
+  const{data}=await sb.from('coaches').select('id,name,status,contract_end').order('name');
   const sel=document.getElementById(id);const cur=sel.value;
-  sel.innerHTML='<option value="">اختر مدرب...</option>'+(data||[]).map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  sel.innerHTML='<option value="">اختر مدرب...</option>'+_coachOpts(data);
   if(cur)sel.value=cur;
 }
 async function loadPlayerSelect(id){
-  const{data}=await sb.from('players').select('id,first_name,last_name').order('first_name');
+  const{data}=await sb.from('players').select('id,first_name,last_name').eq('status','نشط').order('first_name');
   document.getElementById(id).innerHTML='<option value="">اختر لاعب...</option>'+(data||[]).map(p=>`<option value="${p.id}">${p.first_name} ${p.last_name}</option>`).join('');
 }
 
@@ -2671,6 +2759,80 @@ function isValidYear(dateStr){
   const year=Number(dateStr.split('-')[0]);
   return year>=2020&&year<=2035;
 }
+// ---- DATE PICKER (يوم / شهر / سنة) ----
+// الوضع: auto (الافتراضي) = لو الجهاز بيعرض الشهر قبل اليوم، النظام يحوّل كل خانات التاريخ لثلاث قوايم تلقائياً
+//        dmy = دايماً يوم/شهر/سنة  |  native = شكل المتصفح زي ما هو
+function _dateMode(){try{return localStorage.getItem('dateDisplayMode')||'auto';}catch(e){return'auto';}}
+function _nativeDayFirst(){
+  try{
+    const parts=new Intl.DateTimeFormat(navigator.language||'en-US',{day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date(2001,10,25));
+    const order=parts.filter(p=>p.type==='day'||p.type==='month').map(p=>p.type);
+    return order[0]==='day';
+  }catch(e){return false;}
+}
+function _shouldEnhanceDates(){const m=_dateMode();return m==='dmy'||(m==='auto'&&!_nativeDayFirst());}
+function setDateMode(v){
+  try{localStorage.setItem('dateDisplayMode',v);}catch(e){}
+  toast('تم الحفظ — جاري تحديث الصفحة...');
+  setTimeout(()=>location.reload(),700);
+}
+// يحوّل خانة <input type="date"> لثلاث قوايم، ويحافظ على نفس .value (YYYY-MM-DD) فباقي الكود لا يتغير
+function enhanceDateEl(inp){
+  if(!inp||inp._dmy)return;
+  inp._dmy=true;
+  const proto=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  const setNative=v=>proto.set.call(inp,v);
+  const getNative=()=>proto.get.call(inp);
+  const pad=n=>String(n).padStart(2,'0');
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const mk=(ph,flex,html)=>{const s=document.createElement('select');s.style.cssText='flex:'+flex+';min-width:0';s.innerHTML='<option value="">'+ph+'</option>'+html;return s;};
+  let dHtml='';for(let d=1;d<=31;d++)dHtml+=`<option value="${pad(d)}">${pad(d)}</option>`;
+  let mHtml='';months.forEach((n,i)=>{mHtml+=`<option value="${pad(i+1)}">${pad(i+1)} - ${n}</option>`;});
+  const cy=new Date().getFullYear();
+  let yHtml='';for(let y=cy-2;y<=cy+3;y++)yHtml+=`<option value="${y}">${y}</option>`;
+  const dd=mk('يوم',1,dHtml),mm=mk('الشهر',2,mHtml),yy=mk('السنة',1.3,yHtml);
+  const wrap=document.createElement('div');
+  wrap.style.cssText='display:flex;gap:6px;min-width:210px';
+  wrap.append(dd,mm,yy);
+  inp.style.display='none';
+  inp.insertAdjacentElement('afterend',wrap);
+  function fromSelects(){
+    const d=dd.value,m=mm.value,y=yy.value;
+    if(!d||!m||!y){setNative('');return;}
+    const last=new Date(+y,+m,0).getDate();
+    let dn=+d;if(dn>last){dn=last;dd.value=pad(dn);}
+    setNative(y+'-'+m+'-'+pad(dn));
+  }
+  function toSelects(v){
+    const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||'');
+    if(!m){dd.value='';mm.value='';yy.value='';return;}
+    if(![...yy.options].some(o=>o.value===m[1])){
+      const o=document.createElement('option');o.value=m[1];o.textContent=m[1];
+      const after=[...yy.options].find(x=>x.value&&+x.value>+m[1]);
+      yy.insertBefore(o,after||null);
+    }
+    yy.value=m[1];mm.value=m[2];dd.value=m[3];
+  }
+  [dd,mm,yy].forEach(s=>s.addEventListener('change',()=>{
+    const before=getNative();fromSelects();
+    if(getNative()!==before)inp.dispatchEvent(new Event('change',{bubbles:true}));
+  }));
+  Object.defineProperty(inp,'value',{configurable:true,get(){return getNative();},set(v){setNative(v);toSelects(v);}});
+  toSelects(getNative());
+}
+function initDatePickers(){
+  const sel=document.getElementById('set-date-mode');if(sel)sel.value=_dateMode();
+  const info=document.getElementById('set-date-info');
+  if(info)info.textContent=_nativeDayFirst()?'هذا الجهاز بيعرض التاريخ بترتيب: يوم/شهر/سنة ✓':'هذا الجهاز بيعرض التاريخ بترتيب: شهر/يوم/سنة (النظام بيحوّله تلقائياً في الوضع التلقائي)';
+  if(!_shouldEnhanceDates())return;
+  const run=root=>{
+    if(root.matches&&root.matches('input[type="date"]'))enhanceDateEl(root);
+    if(root.querySelectorAll)root.querySelectorAll('input[type="date"]').forEach(enhanceDateEl);
+  };
+  run(document);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)run(n);}))).observe(document.body,{childList:true,subtree:true});
+}
+initDatePickers();
 async function saveSub(){
   const pid=document.getElementById('s-player').value,amt=document.getElementById('s-amount').value,paid=document.getElementById('s-paid').value;
   if(!pid||!amt||!paid){toast('يرجى ملء الحقول المطلوبة *','error');return;}
@@ -3419,11 +3581,13 @@ async function loadCoachFinance(){
   const end=new Date(year,month,0).toISOString().split('T')[0];
 
   // Fetch coaches, their attendance this month, and transactions
-  const[{data:coaches},{data:attRecs},{data:trans}]=await Promise.all([
-    sb.from('coaches').select('id,name,session_rate').order('name'),
+  const[{data:allCoaches},{data:attRecs},{data:trans}]=await Promise.all([
+    sb.from('coaches').select('id,name,session_rate,status,contract_end').order('name'),
     sb.from('coach_attendance').select('coach_id,status').gte('session_date',start).lte('session_date',end),
     sb.from('coach_transactions').select('*').eq('month',month).eq('year',year),
   ]);
+  // active coaches + any coach (even inactive) who worked or has transactions this month
+  const coaches=(allCoaches||[]).filter(c=>isCoachActive(c)||(attRecs||[]).some(a=>a.coach_id===c.id)||(trans||[]).some(t=>t.coach_id===c.id));
 
   if(!coaches||!coaches.length){
     el.innerHTML='<div style="text-align:center;padding:3rem;color:var(--text3)">لا يوجد مدربون</div>';
@@ -3595,9 +3759,9 @@ async function updateCoachAtt(){
 }
 
 async function loadCoachSelectGeneric(selId){
-  const{data}=await sb.from('coaches').select('id,name').order('name');
+  const{data}=await sb.from('coaches').select('id,name,status,contract_end').order('name');
   const sel=document.getElementById(selId);
-  if(sel) sel.innerHTML='<option value="">اختر مدرب...</option>'+(data||[]).map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  if(sel) sel.innerHTML='<option value="">اختر مدرب...</option>'+_coachOpts(data);
 }
 
 // ---- COACH ATTENDANCE REPORT ----
@@ -4795,7 +4959,7 @@ async function saveExternalPlayer(){
 async function searchPlayerCard(){
   const q=document.getElementById('pc-search').value.trim();
   if(q.length<2){document.getElementById('pc-search-results').innerHTML='';return;}
-  const{data}=await sb.from('players').select('id,first_name,last_name,group_age,photo_url').or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(5);
+  const{data}=await sb.from('players').select('id,first_name,last_name,group_age,photo_url').eq('status','نشط').or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(5);
   if(!data||!data.length){document.getElementById('pc-search-results').innerHTML='<div style="color:var(--text3);font-size:13px">لم يتم العثور على لاعب</div>';return;}
   document.getElementById('pc-search-results').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">${data.map(p=>`
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.75rem 1rem;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="generatePlayerCard('${p.id}')">
@@ -4914,7 +5078,7 @@ async function loadMonthReport(){
 
   // 1. Player of the month - highest attendance + best eval
   const[{data:players},{data:allEvals},{data:monthAtt}]=await Promise.all([
-    sb.from('players').select('id,first_name,last_name,photo_url,group_age'),
+    sb.from('players').select('id,first_name,last_name,photo_url,group_age').eq('status','نشط'),
     sb.from('player_evaluations').select('player_id,speed,passing,stamina,shooting'),
     sb.from('attendance').select('player_id,status').gte('session_date',monthStart).lte('session_date',monthEnd),
   ]);
@@ -5554,13 +5718,14 @@ function openEditCoach(c){
   document.getElementById('ec-name').value=c.name||'';
   document.getElementById('ec-phone').value=c.phone||'';
   document.getElementById('ec-rate').value=c.session_rate||'';
+  document.getElementById('ec-contract').value=c.contract_end||'';
   openModal('editCoachModal');
 }
 async function updateCoach(){
   const id=document.getElementById('ec-id').value;
   const name=document.getElementById('ec-name').value.trim();
   if(!name){toast('يرجى إدخال الاسم','error');return;}
-  const{error}=await sb.from('coaches').update({name,phone:document.getElementById('ec-phone').value||null,session_rate:Number(document.getElementById('ec-rate').value)||0}).eq('id',id);
+  const{error}=await sb.from('coaches').update({name,phone:document.getElementById('ec-phone').value||null,session_rate:Number(document.getElementById('ec-rate').value)||0,contract_end:document.getElementById('ec-contract').value||null}).eq('id',id);
   if(error){toast('خطأ: '+error.message,'error');return;}
   toast('تم تعديل بيانات المدرب ✓');closeModal('editCoachModal');loadCoaches();
 }
@@ -6110,7 +6275,7 @@ async function saveEval(){
 async function searchParentPlayer(){
   const q=document.getElementById('pv-search').value.trim();
   if(q.length<2){return;}
-  const{data}=await sb.from('players').select('id,first_name,last_name,group_age').or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(5);
+  const{data}=await sb.from('players').select('id,first_name,last_name,group_age').eq('status','نشط').or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%`).limit(5);
   const el=document.getElementById('parentViewContent');
   if(!data||!data.length){el.innerHTML='<div style="text-align:center;padding:2rem;color:var(--text3);font-size:13px">لم يتم العثور على لاعب</div>';return;}
   el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">${data.map(p=>`
@@ -6842,7 +7007,7 @@ initAuth();
       <div class="field"><label>اسم ولي الأمر</label><input id="ep-parent" type="text"></div>
       <div class="field"><label>هاتف ولي الأمر</label><input id="ep-phone" type="text"></div>
       <div class="field"><label>المدرب</label><select id="ep-coach"><option value="">اختر...</option></select></div>
-      <div class="field"><label>الحالة</label><select id="ep-status"><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select></div>
+      <div class="field"><label>الحالة</label><select id="ep-status"><option value="نشط">نشط</option><option value="موقوف">موقوف</option><option value="مؤرشف">مؤرشف</option></select></div>
       <div class="field"><label>الفرع</label><select id="ep-branch"><option value="">اختر فرع...</option></select></div>
       <div style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
         <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:10px;display:flex;align-items:center;gap:6px"><i class="ti ti-heart-rate-monitor"></i> البيانات الرياضية والصحية</div>
@@ -6945,6 +7110,7 @@ initAuth();
       <div class="field full"><label>الاسم *</label><input id="ec-name" type="text"></div>
       <div class="field"><label>الهاتف</label><input id="ec-phone" type="text"></div>
       <div class="field"><label>سعر السيشن (ج)</label><input id="ec-rate" type="number" min="0"></div>
+      <div class="field"><label>نهاية العقد</label><input id="ec-contract" type="date"></div>
     </div></div>
     <div class="modal-foot"><button class="btn" onclick="closeModal('editCoachModal')">إلغاء</button><button class="btn btn-primary" onclick="updateCoach()"><i class="ti ti-check"></i> حفظ</button></div>
   </div>
